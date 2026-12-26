@@ -17,8 +17,7 @@ Sub-commands
 
 Every exact density-matrix dataset is cached on disk (../cache), so re-running
 an experiment is essentially free.  Numerical results are written to
-../results/*.json (scalars) and *.npz (curves); figures are produced by
-make_figures.py.
+../results/*.json (scalars) and *.npz (curves).
 
 Usage:  python run_experiments.py {sufficiency|sweep|shots|scaling|calib|all}
             [--quick] [--workers 12]
@@ -848,7 +847,7 @@ def exp_sweep(N=8, n_cal=25, n_tst=41, shots_list=(256, 1024, 4096),
               retrain_iters=800, quick=False, noise=None, seed=0,
               tag="e2", n_oracle=361, folds=(1, 3, 5),
               folds_poly=(1, 3, 5, 7, 9), warm_start=True):
-    """Core shot-budget sweep (paper Fig. 3 / Table 1).
+    """Core shot-budget sweep.
 
     ``folds`` / ``folds_poly`` are the (odd-only) ZNE noise-scale factors used by
     the linear / Richardson and the quadratic baselines respectively;
@@ -1141,8 +1140,7 @@ def exp_scaling(Ns=None, n_cal=25, n_tst=25, folds=(1, 3, 5),
         # ``t_data_s`` is a wall-clock number: when the on-disk cache served every
         # request it measures a lookup, not the exact density-matrix simulation,
         # and quoting it as the simulation cost would be wrong by orders of
-        # magnitude.  Record which of the two it is, so the provenance of every
-        # cost figure in the result files is explicit.
+        # magnitude.
         from_cache = bool(_misses == 0 and _hits > 0)
         res, meta = all_methods(cal, tst, model, shots_list, n_trials=n_trials,
                                 seed=seed, iters=iters, hidden=hidden,

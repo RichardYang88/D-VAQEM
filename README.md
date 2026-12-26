@@ -2,17 +2,14 @@
 
 Code and archived results supporting the manuscript *"Distribution-level
 variational quantum error mitigation"* (D-VAQEM). This deposit contains what is
-needed to re-derive every number the paper reports, to regenerate every figure
-and table in it, and to re-check the simulator against an independent
-implementation.
+needed to re-derive every number the paper reports, to re-check the simulator 
+against an independent implementation.
 
 The manuscript source and bibliography are not part of this package; they are
 supplied with the submission. Everything here is upstream of them: the
 simulator, the mitigation suite, the experiment drivers, the statistics module,
-the figure and table generators, and the archived output of the validated
-headline run. Reference copies of the generated figures and LaTeX tables are
-included, so regenerating them inside the deposit can be diffed against a
-known-good output.
+and the archived output of the validated
+headline run.
 
 ## Contents
 
@@ -26,21 +23,11 @@ known-good output.
 | `code/bench_oracle_cost.py` | measured cost of the known-noise-model oracle grid |
 | `code/validate_simulator.py` | independent PennyLane cross-check of the simulator |
 | `code/bootstrap_ci.py` | paired bootstrap intervals, exact tests, delta-method variance |
-| `code/collect_numbers.py` | `results/` → `results/paper_numbers.{md,json}` |
-| `code/make_tables.py` | number digest → `paper/tables.tex`, `paper/tables_supplement.tex` |
-| `code/make_figures.py` | `results/` → `figures/fig1..fig6`, `figures/fig_toc` (PDF + PNG) |
 | `code/smoke_test.py` | end-to-end integration check |
 | `code/test_bootstrap_ci.py`, `code/test_pec.py` | self-checks for the statistics and PEC modules |
 | `models/` | VQ-CNNI decoder checkpoints (`N = 4, 6, 8, 10`, seed 0) |
 | `results/` | archived output of the validated headline run (`tag=final`), seed-robustness repeats, cold-start ablation, and the number digest |
-| `figures/` | reference copies of the rendered publication figures |
-| `paper/` | reference copies of the generated LaTeX tables (the manuscript itself is not here) |
 | `requirements.txt` | exact pinned dependencies |
-| `MANIFEST.sha256` | checksums for every file in this deposit |
-
-`results/run_manifest.json` is the authoritative record of the configuration
-that produced the archived numbers; `results/paper_numbers.md` is the
-authoritative record of every scalar the manuscript quotes.
 
 ## Environment
 
@@ -71,45 +58,11 @@ Without PennyLane the script still runs and reports the cross-check as skipped.
 
 ```bash
 cd code
-python collect_numbers.py --tag final     # regenerates results/paper_numbers.{md,json}
 python bootstrap_ci.py    --tag final     # standalone interval / test digest
 ```
 
 Both read the archived run in `results/` and reproduce the digest the manuscript
 was written against. This is the fastest way to confirm the deposit is intact.
-
-## Regenerating the figures and tables
-
-```bash
-cd code
-python make_tables.py   --tag final    # -> ../paper/tables.tex, tables_supplement.tex
-python make_figures.py  --tag final    # -> ../figures/fig1..fig6, fig_toc (.pdf/.png)
-```
-
-Both create their output directory if it is absent, and both overwrite the
-reference copies shipped in `paper/` and `figures/`. To compare instead of
-overwriting, point them somewhere else:
-
-```bash
-python make_tables.py  --tag final --out /tmp/check_tables
-python make_figures.py --tag final --out /tmp/check_figures
-diff -r /tmp/check_tables ../paper
-```
-
-The generated `.tex` tables and the rendered `.png` figures are deterministic
-and diff clean against the reference copies. The `.pdf` figures embed a
-`/CreationDate` (and an `/ID` derived from it), so they differ byte-wise on
-every re-run even though the drawing instructions are identical: verified under
-the pinned matplotlib 3.10.9, all seven PNGs match byte-for-byte and all seven
-PDFs match exactly once the date and ID fields are normalised. Compare the PNGs,
-or normalise the PDF metadata, rather than diffing the PDFs directly.
-`make_figures.py --only fig1,fig3` renders a comma-separated subset of
-`fig1`…`fig6` and `toc`.
-
-The manuscript-side integrity checker (`paper/check_tex.py` in the full project
-tree, which audits every number quoted in `manuscript.tex` against
-`results/paper_numbers.md`) is not part of this deposit, since neither the
-manuscript nor the bibliography is.
 
 ## Running the test suites
 
@@ -128,11 +81,9 @@ verifiable in the source:
 
 1. `--tag` is a single global prefix, but the archived files need two different
    ones. E2 writes `{tag}_sweep.json` / `{tag}_sweep_meta.json` /
-   `{tag}_fi_curves.npz` and E6 writes `{tag}_pec.json`, while
-   `collect_numbers.py` reads E6 from a **hard-coded** `e6_pec.json`
-   (`sec_e6`, line ~1114) and `bootstrap_ci.py` defaults to the same. So E2
-   needs `--tag final` and E6 needs `--tag e6`; no one value of `--tag` yields
-   both filenames.
+   `{tag}_fi_curves.npz` and E6 writes `{tag}_pec.json`, and `bootstrap_ci.py` 
+   defaults to the same. So E2 needs `--tag final` and E6 needs `--tag e6`; 
+   no one value of `--tag` yields both filenames.
 2. `main()` ends with `save_json("run_manifest.json", cfg)`, where `cfg` is
    rebuilt from the CLI. Re-running into `results/` therefore **overwrites
    `run_manifest.json` and discards the two hand-written addenda in it**
@@ -204,16 +155,6 @@ predates E6, which is why the manifest has no E6 entry). E6 (~550 s) and the
 oracle benchmark (~857 s) are additional. `run_sufficiency_swpe.py`'s wall clock
 is not recorded in the manifest. These timings are for a 24-core machine at
 `--workers 6`; scale expectations accordingly.
-
-Then compare against the archive:
-
-```bash
-python collect_numbers.py --tag final --res "$REPRO"
-diff "$REPRO/paper_numbers.md" ../results/paper_numbers.md
-```
-
-`collect_numbers.py` has no `--out`; it writes `paper_numbers.{md,json}` into
-whatever `--res` points at.
 
 **That diff will not be byte-clean, and that is expected.** The digest embeds
 `run_manifest.json` verbatim — including `total_s`, the per-experiment

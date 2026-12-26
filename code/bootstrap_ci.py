@@ -61,7 +61,7 @@ CHANNEL_ORDER = ("depol", "deph", "ampdamp", "readout")
 
 
 # ======================================================================
-# io helpers (same convention as collect_numbers.py / make_tables.py)
+# io helpers 
 # ======================================================================
 def load(path):
     with open(path) as fh:
